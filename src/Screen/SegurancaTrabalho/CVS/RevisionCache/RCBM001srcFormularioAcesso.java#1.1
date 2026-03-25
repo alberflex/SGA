@@ -1,0 +1,1154 @@
+package Screen.SegurancaTrabalho;
+
+import br.com.alberflex.model.dao.AlbControleAcessoDAO;
+import br.com.alberflex.model.dto.AlbControleAcessoDTO;
+import com.github.sarxos.webcam.Webcam;
+import com.github.sarxos.webcam.WebcamException;
+import com.github.sarxos.webcam.WebcamResolution;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.RenderingHints;
+import java.awt.Toolkit;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.sql.SQLException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Date;
+import javax.swing.JFormattedTextField;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
+import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.MaskFormatter;
+
+/* @author gustavo.maia */
+public final class RCBM001srcFormularioAcesso extends javax.swing.JFrame {
+
+    private static RCBM001srcFormularioAcesso instancia;
+    private String caminhoImagem;
+    private String tipoPlaca;
+    private static Dimension dimensaoPadrao;
+    private static boolean cameraLigada = false;
+    private static Webcam webcam;
+    private RCBM003srcPesquisarColaboradorInterno modalPesquisarColaborador;
+    private AlbControleAcessoDTO objFormulario;
+    private boolean ehEdicao;
+    private RCBM002srcListagemAcesso tabelaListagem;
+
+    public RCBM001srcFormularioAcesso(AlbControleAcessoDTO objFormulario, boolean ehEdicao, RCBM002srcListagemAcesso srcTela) {
+
+        initComponents();
+        configuraTamanhoCamera();
+        adicionaMascaraNosInputs();
+        setIndicaHorarioAtualDeEntrada();
+        exibeImagemPadrao();
+        listenerNoInputNumeroDoCartao();
+        setModalPesquisarColaborador(new RCBM003srcPesquisarColaboradorInterno(this));
+        defineTamanhoDeInformacoesAceitaveis();
+        criaFluxoDeFocoParaFormulario();
+
+        this.objFormulario = objFormulario;
+        this.ehEdicao = ehEdicao;
+        this.tabelaListagem = srcTela;
+
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                limpaVariaveis();
+                desligarCamera();
+            }
+        });
+
+        if (ehEdicao) {
+            configuraInputsNaEdicao();
+        } else {
+            fmtTxtHoraSaida.setEnabled(false);
+        }
+    }
+
+    public static RCBM001srcFormularioAcesso getInstancia(AlbControleAcessoDTO objFormulario, boolean ehEdicao, RCBM002srcListagemAcesso srcTela) {
+        if (instancia == null) {
+            instancia = new RCBM001srcFormularioAcesso(objFormulario, ehEdicao, srcTela);
+        } else {
+            instancia.toFront();
+        }
+        return instancia;
+    }
+
+    public RCBM002srcListagemAcesso getSrcTela() {
+        return tabelaListagem;
+    }
+
+    public void setTabelaListagem(RCBM002srcListagemAcesso srcTela) {
+        this.tabelaListagem = srcTela;
+    }
+
+    public boolean isEhEdicao() {
+        return ehEdicao;
+    }
+
+    public void setEhEdicao(boolean ehEdicao) {
+        this.ehEdicao = ehEdicao;
+    }
+
+    public AlbControleAcessoDTO getObjFormulario() {
+        return objFormulario;
+    }
+
+    public void setObjFormulario(AlbControleAcessoDTO objFormulario) {
+        this.objFormulario = objFormulario;
+    }
+
+    public void setModalPesquisarColaborador(RCBM003srcPesquisarColaboradorInterno modalPesquisarColaborador) {
+        this.modalPesquisarColaborador = modalPesquisarColaborador;
+    }
+
+    public RCBM003srcPesquisarColaboradorInterno getModalPesquisarColaborador() {
+        return modalPesquisarColaborador;
+    }
+
+    public String getTipoPlaca() {
+        return tipoPlaca;
+    }
+
+    public void setTipoPlaca(String tipoPlaca) {
+        this.tipoPlaca = tipoPlaca;
+    }
+
+    public boolean isCameraLigada() {
+        return cameraLigada;
+    }
+
+    public void setCameraLigada(boolean cameraLigada) {
+        this.cameraLigada = cameraLigada;
+    }
+
+    public Dimension getDimensaoPadrao() {
+        return dimensaoPadrao;
+    }
+
+    public void setDimensaoPadrao(Dimension dimensaoPadrao) {
+        this.dimensaoPadrao = dimensaoPadrao;
+    }
+
+    public Webcam getWebcam() {
+        return webcam;
+    }
+
+    public void setWebcam(Webcam webcam) {
+        this.webcam = webcam;
+    }
+
+    public String getCaminhoImagem() {
+        return caminhoImagem;
+    }
+
+    public void setCaminhoImagem(String caminhoImagem) {
+        this.caminhoImagem = caminhoImagem;
+    }
+
+    private void criaFluxoDeFocoParaFormulario() {
+        txtNomeVisitante.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    fmtTxtCPF.requestFocus();
+                }
+            }
+        });
+
+        fmtTxtCPF.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    fmtTxtRG.requestFocus();
+                }
+            }
+        });
+
+        fmtTxtRG.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    fmtTxtPlaca.requestFocus();
+                }
+            }
+        });
+
+        fmtTxtPlaca.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    txtEmpresa.requestFocus();
+                }
+            }
+        });
+
+        txtEmpresa.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    txtMotivoVisita.requestFocus();
+                }
+            }
+        });
+
+        txtMotivoVisita.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    fmtTxtHoraEntrada.requestFocus();
+                }
+            }
+        });
+
+        fmtTxtHoraEntrada.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    if (isEhEdicao()) {
+                        fmtTxtHoraSaida.requestFocus();
+                    } else {
+                        txtNumeroDoCartaoVisitante.requestFocus();
+                    }
+                }
+            }
+        });
+
+        if (isEhEdicao()) {
+            fmtTxtHoraSaida.addKeyListener(new KeyAdapter() {
+                @Override
+                public void keyPressed(KeyEvent e) {
+                    if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                        txtNumeroDoCartaoVisitante.requestFocus();
+                    }
+                }
+            });
+        }
+
+        txtNumeroDoCartaoVisitante.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    btnPesquisarResponsavel.requestFocus();
+                }
+            }
+        });
+
+        btnPesquisarResponsavel.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    btnSalvar.requestFocus();
+                }
+            }
+        });
+    }
+
+    private void listenerNoInputNumeroDoCartao() {
+        txtNumeroDoCartaoVisitante.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                char c = e.getKeyChar();
+
+                if (!Character.isDigit(c) && c != KeyEvent.VK_BACK_SPACE) {
+                    e.consume();
+                    JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O campo número de cartão deve conter apenas números.", "Erro no campo número de cartão!", JOptionPane.ERROR_MESSAGE);
+                    txtNumeroDoCartaoVisitante.setText("");
+                } else {
+                    if (txtNumeroDoCartaoVisitante.getText().length() >= 5) {
+                        e.consume();
+                        JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O campo número de cartão deve conter no máximo 5 números.", "Erro no campo número de cartão!", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            }
+        });
+    }
+
+    private void defineTamanhoDeInformacoesAceitaveis() {
+        txtNumeroDoCartaoVisitante.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                char c = e.getKeyChar();
+
+                if (!Character.isDigit(c) && c != KeyEvent.VK_BACK_SPACE) {
+                    e.consume();
+                    JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O campo número de cartão deve conter apenas números.", "Erro no campo número de cartão!", JOptionPane.ERROR_MESSAGE);
+                } else {
+                    if (txtNumeroDoCartaoVisitante.getText().length() >= 5) {
+                        e.consume();
+                        if (txtNumeroDoCartaoVisitante.getText().length() > 5) {
+                            JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O campo número de cartão deve conter no máximo 5 números.", "Erro no campo número de cartão!", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+            }
+        });
+
+        txtNomeVisitante.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                if (txtNomeVisitante.getText().length() >= 50) {
+                    e.consume();
+                    JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O nome do visitante deve ter no máximo 50 caracteres", "Erro no campo nome do visitante!", JOptionPane.ERROR_MESSAGE);
+                    txtNomeVisitante.setText("");
+                }
+            }
+        });
+
+        txtEmpresa.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                if (txtEmpresa.getText().length() >= 50) {
+                    e.consume();
+                    JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O nome da empresa deve ter no máximo 50 caracteres", "Erro no campo nome da empresa!", JOptionPane.ERROR_MESSAGE);
+                    txtEmpresa.setText("");
+                }
+            }
+        });
+
+        txtMotivoVisita.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                if (txtMotivoVisita.getText().length() >= 100) {
+                    e.consume();
+                    JOptionPane.showMessageDialog(RCBM001srcFormularioAcesso.this, "O motivo da visita deve ter no máximo 100 caracteres", "Erro no campo motivo da visita!", JOptionPane.ERROR_MESSAGE);
+                    txtMotivoVisita.setText("");
+                }
+            }
+        });
+    }
+
+    public void centralizarNaTela(JFrame frame) {
+        Toolkit toolkit = Toolkit.getDefaultToolkit();
+        Dimension screenSize = toolkit.getScreenSize();
+        Dimension frameSize = frame.getPreferredSize();
+
+        int x = (screenSize.width - frameSize.width) / 2;
+        int y = (screenSize.height - frameSize.height) / 2;
+
+        frame.setLocation(x, y);
+    }
+
+    private void limpaVariaveis() {
+        objFormulario = null;
+        quadroImagemCamera.setIcon(null);
+        instancia = null;
+    }
+
+    private boolean camposObrigatoriosPreenchidos() {
+        boolean todosCamposObrigatoriosPreenchidos = false;
+
+        if (txtNomeVisitante.getText().isEmpty() || txtEmpresa.getText().isEmpty() || txtNumeroDoCartaoVisitante.getText().isEmpty()) {
+            todosCamposObrigatoriosPreenchidos = true;
+            return todosCamposObrigatoriosPreenchidos;
+        }
+
+        return todosCamposObrigatoriosPreenchidos;
+    }
+
+    private void adicionaMascaraNoInputDePlaca() {
+        fmtTxtPlaca.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                fmtTxtPlaca.setText(formatarPlaca(fmtTxtPlaca.getText()));
+            }
+        });
+    }
+
+    private String formatarPlaca(String placa) {
+        placa = placa.replaceAll("[^a-zA-Z0-9]", "");
+
+        if (placa.length() != 7) {
+            JOptionPane.showMessageDialog(this, "Placa inválida. Tente novamente.", "Forneça uma placa válida.", JOptionPane.ERROR_MESSAGE);
+            fmtTxtPlaca.setText("");
+            return "";
+        }
+
+        boolean placaMercosulDetectada = isNovaPlacaMercosul(placa);
+
+        if (placaMercosulDetectada) {
+            setTipoPlaca("M");
+            return placa;
+        } else {
+            if (!placa.matches("(?i)^[A-Z]{3}[0-9]{4}$")) {
+                JOptionPane.showMessageDialog(this, "Placa antiga inválida. Tente novamente.", "Forneça uma placa válida.", JOptionPane.ERROR_MESSAGE);
+                fmtTxtPlaca.setText("");
+                return "";
+            }
+            setTipoPlaca("A");
+            return placa.substring(0, 3) + "-" + placa.substring(3);
+        }
+    }
+
+    private boolean isNovaPlacaMercosul(String placa) {
+        boolean placaValida = false;
+
+        if (placa.length() != 7) {
+            return placaValida;
+        }
+
+        for (int i = 0; i < 3; i++) {
+            if (!Character.isLetter(placa.charAt(i))) {
+                return placaValida;
+            }
+        }
+
+        if (!Character.isDigit(placa.charAt(3))) {
+            return placaValida;
+        }
+
+        if (!Character.isLetter(placa.charAt(4))) {
+            return placaValida;
+        }
+
+        for (int i = 5; i < 7; i++) {
+            if (!Character.isDigit(placa.charAt(i))) {
+                return placaValida;
+            }
+        }
+
+        placaValida = true;
+        return placaValida;
+    }
+
+    private boolean ehCPFValido(String CPF) {
+        final String CPFLimpo = CPF.replaceAll("\\D", "");
+        int soma1 = 0;
+        int peso1 = 10;
+
+        if (CPFLimpo.length() != 11) {
+            return false;
+        }
+
+        if (CPFLimpo.chars().allMatch(c -> c == CPFLimpo.charAt(0))) {
+            return false;
+        }
+
+        for (int i = 0; i < 9; i++) {
+            soma1 += (CPFLimpo.charAt(i) - '0') * peso1--;
+        }
+
+        int digito1 = 11 - (soma1 % 11);
+        digito1 = (digito1 >= 10) ? 0 : digito1;
+
+        int soma2 = 0;
+        int peso2 = 11;
+        for (int i = 0; i < 10; i++) {
+            soma2 += (CPFLimpo.charAt(i) - '0') * peso2--;
+        }
+        int digito2 = 11 - (soma2 % 11);
+        digito2 = (digito2 >= 10) ? 0 : digito2;
+
+        return CPFLimpo.charAt(9) == digito1 + '0' && CPFLimpo.charAt(10) == digito2 + '0';
+    }
+
+    private void setIndicaHorarioAtualDeEntrada() {
+        LocalTime agora = LocalTime.now();
+        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("HH:mm");
+        String horarioAtual = agora.format(formatador);
+        fmtTxtHoraEntrada.setText(horarioAtual);
+    }
+
+    private void limparCampos() {
+        fmtTxtCPF.setText("");
+        fmtTxtPlaca.setText("");
+        fmtTxtRG.setText("");
+        quadroImagemCamera.setIcon(null);
+        txtEmpresa.setText("");
+        txtEmpresa1.setText("");
+        txtMotivoVisita.setText("");
+        txtNomeVisitante.setText("");
+        txtNumeroDoCartaoVisitante.setText("");
+        txtResponsavelInterno.setText("");
+    }
+
+    private void configuraTamanhoCamera() {
+        setDimensaoPadrao(WebcamResolution.VGA.getSize());
+        webcam = Webcam.getDefault();
+        if (webcam == null) {
+            System.out.println("Nenhuma webcam encontrada.");
+            return;
+        }
+        webcam.setViewSize(dimensaoPadrao);
+    }
+
+    private void iniciarCamera() {
+        new Thread(() -> {
+            try {
+                if (webcam != null && !webcam.isOpen()) {
+                    webcam.open();
+                    setCameraLigada(true);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private void inicializaVideoCamera() {
+        quadroImagemCamera.setText("");
+        new Thread(() -> {
+            while (webcam != null && webcam.isOpen()) {
+                try {
+                    if (!webcam.isOpen()) {
+                        System.out.println("Webcam não está aberta.");
+                        return;
+                    }
+
+                    BufferedImage image = webcam.getImage();
+                    if (image != null) {
+                        quadroImagemCamera.setText("");
+                        ImageIcon icon = new ImageIcon(image);
+                        Image scaledImage = icon.getImage().getScaledInstance(
+                                quadroImagemCamera.getWidth(), quadroImagemCamera.getHeight(), Image.SCALE_SMOOTH);
+                        icon.setImage(scaledImage);
+                        SwingUtilities.invokeLater(() -> quadroImagemCamera.setIcon(icon));
+                    } else {
+                        quadroImagemCamera.setIcon(null);
+                        quadroImagemCamera.setHorizontalAlignment((int) CENTER_ALIGNMENT);
+                        quadroImagemCamera.setVerticalAlignment((int) CENTER_ALIGNMENT);
+                        quadroImagemCamera.setText("Carregando imagem...");
+                    }
+                    Thread.sleep(40);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+                    break;
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
+        }).start();
+    }
+
+    private void desligarCamera() {
+        if (webcam != null && webcam.isOpen()) {
+            try {
+                webcam.close();
+                cameraLigada = false;
+                SwingUtilities.invokeLater(() -> {
+                    quadroImagemCamera.setIcon(null);
+                    quadroImagemCamera.setText("Câmera desligada.");
+                    quadroImagemCamera.setHorizontalAlignment((int) CENTER_ALIGNMENT);
+                    quadroImagemCamera.setVerticalAlignment((int) CENTER_ALIGNMENT);
+                    quadroImagemCamera.repaint();
+                });
+
+            } catch (WebcamException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void tirarFoto() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy HH-mm-ss");
+        String dataHoraAtual = dateFormat.format(new Date());
+
+        try {
+            if (webcam == null || !webcam.isOpen()) {
+                System.out.println("Webcam não está aberta.");
+                return;
+            }
+
+            BufferedImage image = webcam.getImage();
+            if (image == null) {
+                System.out.println("Não foi possível capturar a imagem.");
+                return;
+            }
+
+            String pastaDestino = "G:\\Controle de acesso - Portaria\\Imagens de acesso";
+            File pasta = new File(pastaDestino);
+            if (!pasta.exists()) {
+                boolean criada = pasta.mkdirs();
+                if (!criada) {
+                    System.out.println("Não foi possível criar a pasta.");
+                    return;
+                }
+            }
+
+            String nomeArquivo = String.format("imagemSeguranca_%s_%s.jpg", txtNomeVisitante.getText(), dataHoraAtual);
+            File file = new File(pastaDestino, nomeArquivo);
+            try {
+                ImageIO.write(image, "JPG", file);
+                setCaminhoImagem(file.getAbsolutePath());
+            } catch (IOException ex) {
+                Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+            }
+
+        } catch (WebcamException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void exibeImagemPadrao() {
+        try {
+            quadroImagemCamera.setText("");
+            quadroImagemCamera.setHorizontalAlignment((int) CENTER_ALIGNMENT);
+            quadroImagemCamera.setVerticalAlignment((int) CENTER_ALIGNMENT);
+            BufferedImage imagemPadrao = ImageIO.read(getClass().getResource("/Objects/user_160x160.png"));
+            BufferedImage imagemRedimensionada = redimensionaImagem(imagemPadrao, 100, 100);
+            quadroImagemCamera.setIcon(new ImageIcon(imagemRedimensionada));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private BufferedImage redimensionaImagem(BufferedImage imagem, int largura, int altura) {
+        Image imagemTemp = imagem.getScaledInstance(largura, altura, Image.SCALE_SMOOTH);
+        BufferedImage imagemRedimensionada = new BufferedImage(largura, altura, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = imagemRedimensionada.createGraphics();
+        g2d.drawImage(imagemTemp, 0, 0, null);
+        g2d.dispose();
+        return imagemRedimensionada;
+    }
+
+    private void setMascara(JFormattedTextField fmtTxt, String mascara) {
+        try {
+            fmtTxt.setValue(null);
+            MaskFormatter maskFormatter = new MaskFormatter(mascara);
+            maskFormatter.setPlaceholderCharacter('_');
+            fmtTxt.setFormatterFactory(new DefaultFormatterFactory(maskFormatter));
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void adicionaMascaraNosInputs() {
+        setMascara(fmtTxtCPF, "###.###.###-##");
+        setMascara(fmtTxtRG, "##.###.###-#");
+        setMascara(fmtTxtHoraEntrada, "##:##");
+        setMascara(fmtTxtHoraSaida, "##:##");
+        adicionaMascaraNoInputDePlaca();
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        pnlDadosPessoais = new javax.swing.JPanel();
+        lblNome = new javax.swing.JLabel();
+        lblCPF = new javax.swing.JLabel();
+        lblRG = new javax.swing.JLabel();
+        fmtTxtPlaca = new javax.swing.JFormattedTextField();
+        fmtTxtCPF = new javax.swing.JFormattedTextField();
+        lblPlacaVeiculo = new javax.swing.JLabel();
+        txtNomeVisitante = new javax.swing.JTextField();
+        fmtTxtRG = new javax.swing.JFormattedTextField();
+        btnTirarFoto = new javax.swing.JButton();
+        btnLigarDesligarCamera = new javax.swing.JButton();
+        btnAnexarFoto = new javax.swing.JButton();
+        lblCamera = new javax.swing.JLabel();
+        quadroImagemCamera = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
+        pnlDadosProfissionais = new javax.swing.JPanel();
+        lblEmpresa = new javax.swing.JLabel();
+        txtEmpresa = new javax.swing.JTextField();
+        lblMotivoVisita = new javax.swing.JLabel();
+        txtMotivoVisita = new javax.swing.JTextField();
+        lblHoraEntrada = new javax.swing.JLabel();
+        lblHoraSaida = new javax.swing.JLabel();
+        fmtTxtHoraSaida = new javax.swing.JFormattedTextField();
+        fmtTxtHoraEntrada = new javax.swing.JFormattedTextField();
+        lblNumeroDoCartao = new javax.swing.JLabel();
+        txtNumeroDoCartaoVisitante = new javax.swing.JTextField();
+        pnlDadosProfissionais1 = new javax.swing.JPanel();
+        lblEmpresa1 = new javax.swing.JLabel();
+        txtEmpresa1 = new javax.swing.JTextField();
+        lblMotivoVisita1 = new javax.swing.JLabel();
+        txtMotivoVisita1 = new javax.swing.JTextField();
+        lblDataEntrada1 = new javax.swing.JLabel();
+        lblDataSaida1 = new javax.swing.JLabel();
+        fmtTxtDataSaida1 = new javax.swing.JFormattedTextField();
+        fmtTxtDataEntrada2 = new javax.swing.JFormattedTextField();
+        lblNumeroDoCartao1 = new javax.swing.JLabel();
+        txtNumeroDoCartaoVisitante1 = new javax.swing.JTextField();
+        btnPesquisarResponsavel = new javax.swing.JButton();
+        lblResponsavelInterno = new javax.swing.JLabel();
+        txtResponsavelInterno = new javax.swing.JTextField();
+        btnSalvar = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Formulário de controle de acesso.");
+        setName("RCBM001srcFormularioAcesso"); // NOI18N
+        setResizable(false);
+
+        pnlDadosPessoais.setBorder(javax.swing.BorderFactory.createTitledBorder("Dados pessoais"));
+        pnlDadosPessoais.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblNome.setText("Nome visitante:");
+        pnlDadosPessoais.add(lblNome, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 30, -1, -1));
+
+        lblCPF.setText("CPF:");
+        pnlDadosPessoais.add(lblCPF, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, -1, -1));
+
+        lblRG.setText("RG:");
+        pnlDadosPessoais.add(lblRG, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 170, -1, -1));
+
+        fmtTxtPlaca.setRequestFocusEnabled(false);
+        pnlDadosPessoais.add(fmtTxtPlaca, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 260, 230, 30));
+        pnlDadosPessoais.add(fmtTxtCPF, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 120, 230, 30));
+
+        lblPlacaVeiculo.setText("Placa veículo:");
+        pnlDadosPessoais.add(lblPlacaVeiculo, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 240, -1, -1));
+        pnlDadosPessoais.add(txtNomeVisitante, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 230, 30));
+
+        fmtTxtRG.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                fmtTxtRGActionPerformed(evt);
+            }
+        });
+        pnlDadosPessoais.add(fmtTxtRG, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 190, 230, 30));
+
+        btnTirarFoto.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/4044_16x16.png"))); // NOI18N
+        btnTirarFoto.setText("Tirar foto");
+        btnTirarFoto.setEnabled(false);
+        btnTirarFoto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTirarFotoActionPerformed(evt);
+            }
+        });
+        pnlDadosPessoais.add(btnTirarFoto, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 160, 240, 30));
+
+        btnLigarDesligarCamera.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/sem_verde.gif"))); // NOI18N
+        btnLigarDesligarCamera.setText("Pressione para ligar a câmera");
+        btnLigarDesligarCamera.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLigarDesligarCameraActionPerformed(evt);
+            }
+        });
+        pnlDadosPessoais.add(btnLigarDesligarCamera, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 210, 240, 30));
+
+        btnAnexarFoto.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/icon_attachment.gif"))); // NOI18N
+        btnAnexarFoto.setText("Anexar foto");
+        btnAnexarFoto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAnexarFotoActionPerformed(evt);
+            }
+        });
+        pnlDadosPessoais.add(btnAnexarFoto, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 260, 240, 30));
+
+        lblCamera.setText("Imagem da câmera");
+        pnlDadosPessoais.add(lblCamera, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 20, -1, -1));
+
+        quadroImagemCamera.setText("                         Câmera desligada");
+        quadroImagemCamera.setToolTipText("");
+        quadroImagemCamera.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
+        quadroImagemCamera.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        pnlDadosPessoais.add(quadroImagemCamera, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 40, 240, 110));
+
+        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        pnlDadosProfissionais.setBorder(javax.swing.BorderFactory.createTitledBorder("Dados profissionais"));
+        pnlDadosProfissionais.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblEmpresa.setText("Empresa:");
+        pnlDadosProfissionais.add(lblEmpresa, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, -1, -1));
+        pnlDadosProfissionais.add(txtEmpresa, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 40, 230, 30));
+
+        lblMotivoVisita.setText("Motivo da visita:");
+        pnlDadosProfissionais.add(lblMotivoVisita, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 90, -1, -1));
+        pnlDadosProfissionais.add(txtMotivoVisita, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 110, 230, 30));
+
+        lblHoraEntrada.setText("Hora de entrada:");
+        pnlDadosProfissionais.add(lblHoraEntrada, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 20, 110, -1));
+
+        lblHoraSaida.setText("Hora de saída:");
+        pnlDadosProfissionais.add(lblHoraSaida, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 90, 110, -1));
+
+        fmtTxtHoraSaida.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                fmtTxtHoraSaidaActionPerformed(evt);
+            }
+        });
+        pnlDadosProfissionais.add(fmtTxtHoraSaida, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 110, 110, 30));
+
+        fmtTxtHoraEntrada.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                fmtTxtHoraEntradaActionPerformed(evt);
+            }
+        });
+        pnlDadosProfissionais.add(fmtTxtHoraEntrada, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 40, 110, 30));
+
+        lblNumeroDoCartao.setText("Número do cartão de visitante:");
+        pnlDadosProfissionais.add(lblNumeroDoCartao, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 20, -1, -1));
+        pnlDadosProfissionais.add(txtNumeroDoCartaoVisitante, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 40, 300, 30));
+
+        pnlDadosProfissionais1.setBorder(javax.swing.BorderFactory.createTitledBorder("Dados profissionais"));
+        pnlDadosProfissionais1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblEmpresa1.setText("Empresa:");
+        pnlDadosProfissionais1.add(lblEmpresa1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 20, -1, -1));
+        pnlDadosProfissionais1.add(txtEmpresa1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 40, 230, 30));
+
+        lblMotivoVisita1.setText("Motivo da visita:");
+        pnlDadosProfissionais1.add(lblMotivoVisita1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 80, -1, -1));
+        pnlDadosProfissionais1.add(txtMotivoVisita1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 230, 30));
+
+        lblDataEntrada1.setText("Data entrada:");
+        pnlDadosProfissionais1.add(lblDataEntrada1, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 20, -1, -1));
+
+        lblDataSaida1.setText("Data saída:");
+        pnlDadosProfissionais1.add(lblDataSaida1, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 80, -1, -1));
+        pnlDadosProfissionais1.add(fmtTxtDataSaida1, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 100, 180, 30));
+        pnlDadosProfissionais1.add(fmtTxtDataEntrada2, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 40, 180, 30));
+
+        lblNumeroDoCartao1.setText("Número do cartão de visitante:");
+        pnlDadosProfissionais1.add(lblNumeroDoCartao1, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 20, -1, -1));
+
+        txtNumeroDoCartaoVisitante1.setEnabled(false);
+        pnlDadosProfissionais1.add(txtNumeroDoCartaoVisitante1, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 40, 190, 30));
+
+        pnlDadosProfissionais.add(pnlDadosProfissionais1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 310, 750, 140));
+
+        btnPesquisarResponsavel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/8574_16x16.png"))); // NOI18N
+        btnPesquisarResponsavel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPesquisarResponsavelActionPerformed(evt);
+            }
+        });
+        pnlDadosProfissionais.add(btnPesquisarResponsavel, new org.netbeans.lib.awtextra.AbsoluteConstraints(720, 110, 50, 30));
+
+        lblResponsavelInterno.setText("Nome do responsável:");
+        pnlDadosProfissionais.add(lblResponsavelInterno, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 90, -1, -1));
+
+        txtResponsavelInterno.setEnabled(false);
+        pnlDadosProfissionais.add(txtResponsavelInterno, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 110, 230, 30));
+
+        btnSalvar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/4044_16x16.png"))); // NOI18N
+        btnSalvar.setText("Salvar informações");
+        btnSalvar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSalvarActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(14, 14, 14)
+                                .addComponent(pnlDadosPessoais, javax.swing.GroupLayout.PREFERRED_SIZE, 790, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 744, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(20, 20, 20)
+                        .addComponent(pnlDadosProfissionais, javax.swing.GroupLayout.PREFERRED_SIZE, 790, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(20, 20, 20)
+                        .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(19, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(10, 10, 10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlDadosPessoais, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(146, 146, 146)
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(30, 30, 30)
+                .addComponent(pnlDadosProfissionais, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTirarFotoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTirarFotoActionPerformed
+        if (isCameraLigada()) {
+            tirarFoto();
+            JOptionPane.showMessageDialog(this, "A imagem foi armazenada na pasta: G:\\Controle de acesso - Portaria\\Imagens de acesso. Foto do visitante tirada com sucesso!", "Foto capturada com sucesso.", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }//GEN-LAST:event_btnTirarFotoActionPerformed
+
+    private void btnLigarDesligarCameraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLigarDesligarCameraActionPerformed
+        if (isCameraLigada()) {
+            setCameraLigada(false);
+            btnLigarDesligarCamera.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/sem_verde.gif")));
+            btnLigarDesligarCamera.setText("Pressione para ligar a câmera.");
+            btnTirarFoto.setEnabled(false);
+            btnAnexarFoto.setEnabled(true);
+            desligarCamera();
+        } else {
+            setCameraLigada(true);
+            btnAnexarFoto.setEnabled(false);
+            btnLigarDesligarCamera.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/sem_vermelho.gif")));
+            btnLigarDesligarCamera.setText("Pressione para desligar a câmera.");
+            btnLigarDesligarCamera.setEnabled(false);
+            btnTirarFoto.setEnabled(true);
+            iniciarCamera();
+            inicializaVideoCamera();
+        }
+        btnLigarDesligarCamera.setEnabled(true);
+    }//GEN-LAST:event_btnLigarDesligarCameraActionPerformed
+
+    private void btnAnexarFotoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnexarFotoActionPerformed
+        JFileChooser fileChooser = new JFileChooser();
+
+        int returnValue = fileChooser.showOpenDialog(this);
+        if (returnValue == JFileChooser.APPROVE_OPTION) {
+            File file = fileChooser.getSelectedFile();
+            try {
+                String caminhoDaImagem = file.getAbsolutePath();
+                BufferedImage imagem = ImageIO.read(file);
+
+                int largura = 240;
+                int altura = 110;
+
+                BufferedImage imagemRedimensionada = new BufferedImage(largura, altura, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g2d = imagemRedimensionada.createGraphics();
+                setCaminhoImagem(caminhoDaImagem);
+
+                g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2d.drawImage(imagem, 0, 0, largura, altura, null);
+                g2d.dispose();
+
+                quadroImagemCamera.setText("");
+                quadroImagemCamera.setIcon(new ImageIcon(imagemRedimensionada));
+                quadroImagemCamera.repaint();
+            } catch (IOException e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(this, "Erro ao carregar a imagem", "Erro", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnAnexarFotoActionPerformed
+
+    private boolean isTempoValido(String horario) {
+        try {
+            LocalTime.parse(horario, DateTimeFormatter.ofPattern("HH:mm"));
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+
+    private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvarActionPerformed
+        try {
+            boolean sucesso;
+            AlbControleAcessoDAO objDAO = new AlbControleAcessoDAO();
+            LocalDate dataAtual = LocalDate.now();
+            DateTimeFormatter formatadorData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String diaAtual = dataAtual.format(formatadorData);
+            String horaEntradaText = fmtTxtHoraEntrada.getText();
+            String horaSaidaText = fmtTxtHoraSaida.getText();
+
+            if (camposObrigatoriosPreenchidos()) {
+                JOptionPane.showMessageDialog(this, "Os campos de nome visitante, empresa do visitante e número do cartão são obrigatórios.", "Preencha os campos obrigatórios.", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (!ehCPFValido(fmtTxtCPF.getText())) {
+                JOptionPane.showMessageDialog(this, "Informe um CPF válido!", "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (isEhEdicao()) {
+                if (!isTempoValido(horaSaidaText)) {
+                    JOptionPane.showMessageDialog(this, "Informe uma hora de saída válida no formato HH:mm!", "Erro", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                if (!isTempoValido(horaEntradaText)) {
+                    JOptionPane.showMessageDialog(this, "Informe uma hora de entrada válida no formato HH:mm!", "Erro", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                sucesso = objDAO.alterarAcesso(
+                        getObjFormulario().getIdentificador(), getObjFormulario().getDataEntrada(), horaEntradaText,
+                        diaAtual, horaSaidaText, txtNomeVisitante.getText(),
+                        fmtTxtCPF.getText(), fmtTxtRG.getText(), txtEmpresa.getText(), fmtTxtPlaca.getText(),
+                        txtMotivoVisita.getText(), txtResponsavelInterno.getText(), getCaminhoImagem(),
+                        getTipoPlaca(), txtNumeroDoCartaoVisitante.getText()
+                );
+            } else {
+                if (!isTempoValido(horaEntradaText)) {
+                    JOptionPane.showMessageDialog(this, "Informe uma hora de entrada válida no formato HH:mm!", "Erro", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                sucesso = objDAO.registrarEntrada(
+                        diaAtual, horaEntradaText, txtNomeVisitante.getText(),
+                        fmtTxtCPF.getText(), fmtTxtRG.getText(), txtEmpresa.getText(),
+                        fmtTxtPlaca.getText(), txtMotivoVisita.getText(), txtResponsavelInterno.getText(),
+                        getCaminhoImagem(), getTipoPlaca(), txtNumeroDoCartaoVisitante.getText());
+            }
+
+            if (sucesso) {
+                int resposta = JOptionPane.showConfirmDialog(this, "Acesso registrado com sucesso. Deseja fechar a tela?", "Confirmação", JOptionPane.YES_NO_OPTION);
+                if (resposta == JOptionPane.YES_OPTION) {
+                    desligarCamera();
+                    limparCampos();
+                    this.dispose();
+                } else {
+                    desligarCamera();
+                    limparCampos();
+                }
+
+                if (getSrcTela() != null) {
+                    getSrcTela().dispose();
+
+                    RCBM002srcListagemAcesso srcTelaListagemAtualizada = new RCBM002srcListagemAcesso();
+                    centralizarNaTela(srcTelaListagemAtualizada);
+                    srcTelaListagemAtualizada.toFront();
+                    srcTelaListagemAtualizada.setVisible(true);
+                } else {
+                    RCBM002srcListagemAcesso srcTelaListagemAtualizada = new RCBM002srcListagemAcesso();
+                    centralizarNaTela(srcTelaListagemAtualizada);
+                    srcTelaListagemAtualizada.toFront();
+                    srcTelaListagemAtualizada.setVisible(true);
+                }
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ParseException ex) {
+            Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_btnSalvarActionPerformed
+
+    private void btnPesquisarResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesquisarResponsavelActionPerformed
+        centralizarNaTela(getModalPesquisarColaborador());
+        getModalPesquisarColaborador().setVisible(true);
+        getModalPesquisarColaborador().toFront();
+    }//GEN-LAST:event_btnPesquisarResponsavelActionPerformed
+
+    private void fmtTxtHoraEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fmtTxtHoraEntradaActionPerformed
+
+    }//GEN-LAST:event_fmtTxtHoraEntradaActionPerformed
+
+    private void fmtTxtRGActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fmtTxtRGActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_fmtTxtRGActionPerformed
+
+    private void fmtTxtHoraSaidaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fmtTxtHoraSaidaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_fmtTxtHoraSaidaActionPerformed
+
+    protected void atualizarNomeResponsavel() {
+        if (RCBM003srcPesquisarColaboradorInterno.getResponsavelSelecionado().isEmpty()) {
+            txtResponsavelInterno.setText("Selecione um responsável.");
+        } else {
+            txtResponsavelInterno.setText(RCBM003srcPesquisarColaboradorInterno.getResponsavelSelecionado());
+        }
+    }
+
+    private void configuraInputsNaEdicao() {
+        quadroImagemCamera.setIcon(null);
+        txtNomeVisitante.setText(getObjFormulario().getNomeVisitante());
+        txtResponsavelInterno.setText(getObjFormulario().getNomeResponsavel());
+        txtEmpresa.setText(getObjFormulario().getEmpresa());
+        fmtTxtCPF.setText(getObjFormulario().getCPF());
+        fmtTxtRG.setText(getObjFormulario().getRg());
+        fmtTxtPlaca.setText(getObjFormulario().getPlaca());
+        txtNumeroDoCartaoVisitante.setText(getObjFormulario().getNumeroCartao());
+        txtMotivoVisita.setText(getObjFormulario().getDestino());
+        fmtTxtHoraEntrada.setText(getObjFormulario().getHoraEntrada());
+        fmtTxtHoraSaida.setText(getObjFormulario().getHoraSaida());
+
+        String caminhoDaImagem = getObjFormulario().getCaminhoImagemVisitante();
+
+        if (caminhoDaImagem != null) {
+            quadroImagemCamera.setText("");
+            ImageIcon icon = new ImageIcon(caminhoDaImagem);
+            if (icon.getIconWidth() == -1 || icon.getIconHeight() == -1) {
+                try {
+                    BufferedImage imagemPadrao = ImageIO.read(getClass().getResource("/Objects/user_160x160.png"));
+                    BufferedImage imagemRedimensionada = redimensionaImagem(imagemPadrao, 100, 100);
+                    quadroImagemCamera.setIcon(new ImageIcon(imagemRedimensionada));
+                } catch (IOException ex) {
+                    Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            } else {
+
+                Image scaledImage = icon.getImage().getScaledInstance(
+                        quadroImagemCamera.getWidth(), quadroImagemCamera.getHeight(), Image.SCALE_SMOOTH);
+                icon.setImage(scaledImage);
+
+                SwingUtilities.invokeLater(() -> quadroImagemCamera.setIcon(icon));
+            }
+        } else {
+            try {
+                quadroImagemCamera.setText("");
+                quadroImagemCamera.setHorizontalAlignment((int) CENTER_ALIGNMENT);
+                quadroImagemCamera.setVerticalAlignment((int) CENTER_ALIGNMENT);
+                BufferedImage imagemPadrao = ImageIO.read(getClass().getResource("/Objects/user_160x160.png"));
+                BufferedImage imagemRedimensionada = redimensionaImagem(imagemPadrao, 100, 100);
+                quadroImagemCamera.setIcon(new ImageIcon(imagemRedimensionada));
+            } catch (IOException ex) {
+                Logger.getLogger(RCBM001srcFormularioAcesso.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAnexarFoto;
+    private javax.swing.JButton btnLigarDesligarCamera;
+    private javax.swing.JButton btnPesquisarResponsavel;
+    private javax.swing.JButton btnSalvar;
+    private javax.swing.JButton btnTirarFoto;
+    private javax.swing.JFormattedTextField fmtTxtCPF;
+    private javax.swing.JFormattedTextField fmtTxtDataEntrada2;
+    private javax.swing.JFormattedTextField fmtTxtDataSaida1;
+    private javax.swing.JFormattedTextField fmtTxtHoraEntrada;
+    private javax.swing.JFormattedTextField fmtTxtHoraSaida;
+    private javax.swing.JFormattedTextField fmtTxtPlaca;
+    private javax.swing.JFormattedTextField fmtTxtRG;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel lblCPF;
+    private javax.swing.JLabel lblCamera;
+    private javax.swing.JLabel lblDataEntrada1;
+    private javax.swing.JLabel lblDataSaida1;
+    private javax.swing.JLabel lblEmpresa;
+    private javax.swing.JLabel lblEmpresa1;
+    private javax.swing.JLabel lblHoraEntrada;
+    private javax.swing.JLabel lblHoraSaida;
+    private javax.swing.JLabel lblMotivoVisita;
+    private javax.swing.JLabel lblMotivoVisita1;
+    private javax.swing.JLabel lblNome;
+    private javax.swing.JLabel lblNumeroDoCartao;
+    private javax.swing.JLabel lblNumeroDoCartao1;
+    private javax.swing.JLabel lblPlacaVeiculo;
+    private javax.swing.JLabel lblRG;
+    private javax.swing.JLabel lblResponsavelInterno;
+    private javax.swing.JPanel pnlDadosPessoais;
+    private javax.swing.JPanel pnlDadosProfissionais;
+    private javax.swing.JPanel pnlDadosProfissionais1;
+    private javax.swing.JLabel quadroImagemCamera;
+    private javax.swing.JTextField txtEmpresa;
+    private javax.swing.JTextField txtEmpresa1;
+    private javax.swing.JTextField txtMotivoVisita;
+    private javax.swing.JTextField txtMotivoVisita1;
+    private javax.swing.JTextField txtNomeVisitante;
+    private javax.swing.JTextField txtNumeroDoCartaoVisitante;
+    private javax.swing.JTextField txtNumeroDoCartaoVisitante1;
+    private javax.swing.JTextField txtResponsavelInterno;
+    // End of variables declaration//GEN-END:variables
+}

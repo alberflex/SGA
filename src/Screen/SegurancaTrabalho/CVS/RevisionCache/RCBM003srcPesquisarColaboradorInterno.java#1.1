@@ -1,0 +1,246 @@
+package Screen.SegurancaTrabalho;
+
+import br.com.alberflex.model.dao.AlbControleAcessoDAO;
+import br.com.alberflex.model.dto.AlbPessoalDTO;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.IOException;
+import java.util.LinkedList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+/* @author gustavo.maia */
+public class RCBM003srcPesquisarColaboradorInterno extends javax.swing.JFrame {
+
+    private static String responsavelSelecionado;
+    private final RCBM001srcFormularioAcesso formularioAcesso;
+
+    String[] colunas = {
+        "Nome Responsável",};
+
+    DefaultTableModel modeloTabela = new DefaultTableModel(colunas, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    public RCBM003srcPesquisarColaboradorInterno(RCBM001srcFormularioAcesso formularioAcesso) {
+        this.formularioAcesso = formularioAcesso;
+        try {
+            initComponents();
+            tblResponsavelInternos.setModel(modeloTabela);
+            carregarDadosNaTabela();
+            selecionaNomeResponsavelAlberflex();
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public static String getResponsavelSelecionado() {
+        return responsavelSelecionado;
+    }
+
+    public static void setResponsavelSelecionado(String responsavelSelecionado) {
+        RCBM003srcPesquisarColaboradorInterno.responsavelSelecionado = responsavelSelecionado;
+    }
+
+    private void carregarDadosNaTabela() throws IOException, ClassNotFoundException {
+        AlbControleAcessoDAO objControleAcessoDAO = new AlbControleAcessoDAO();
+        LinkedList<AlbPessoalDTO> lista = objControleAcessoDAO.listarPessoal();
+
+        for (AlbPessoalDTO listaPessoal : lista) {
+            Object[] linha = {listaPessoal.getNomeFuncionario()};
+            modeloTabela.addRow(linha);
+        }
+    }
+
+    private void limparTabela() {
+        modeloTabela.setRowCount(0);
+    }
+
+    private void selecionaNomeResponsavelAlberflex() {
+        tblResponsavelInternos.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                if (evt.getClickCount() == 1) {
+                    int linhaSelecionada = tblResponsavelInternos.getSelectedRow();
+
+                    if (linhaSelecionada != -1) {
+                        try {
+                            String nomeResponsavel = (String) modeloTabela.getValueAt(linhaSelecionada, 0);
+                            
+                            setResponsavelSelecionado(nomeResponsavel);
+                            formularioAcesso.atualizarNomeResponsavel();
+                            dispose();
+                            
+                            limparTabela();
+                            carregarDadosNaTabela();
+                        } catch (IOException ex) {
+                            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+                        } catch (ClassNotFoundException ex) {
+                            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblResponsavelInternos = new javax.swing.JTable();
+        btnBuscarResponsavel = new javax.swing.JButton();
+        btnAtualizarInformacoesTabela = new javax.swing.JButton();
+        txtNomeResponsavel = new javax.swing.JTextField();
+        lblResponsavelInterno = new javax.swing.JLabel();
+        btnLimparTabela = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Pesquisar responsáveis internos");
+        setName("RCBM003PesquisarColaboradorInterno"); // NOI18N
+        setResizable(false);
+
+        tblResponsavelInternos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null},
+                {null},
+                {null},
+                {null}
+            },
+            new String [] {
+                "Responsável interno"
+            }
+        ));
+        jScrollPane1.setViewportView(tblResponsavelInternos);
+
+        btnBuscarResponsavel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/8574_16x16.png"))); // NOI18N
+        btnBuscarResponsavel.setText("Buscar responsável interno.");
+        btnBuscarResponsavel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBuscarResponsavelActionPerformed(evt);
+            }
+        });
+
+        btnAtualizarInformacoesTabela.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/action_refresh_blue.gif"))); // NOI18N
+        btnAtualizarInformacoesTabela.setText("Atualizar informações da tabela.");
+        btnAtualizarInformacoesTabela.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAtualizarInformacoesTabelaActionPerformed(evt);
+            }
+        });
+
+        lblResponsavelInterno.setText("Pesquisar responsável interno:");
+
+        btnLimparTabela.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/icon_wand.gif"))); // NOI18N
+        btnLimparTabela.setText("Limpar informações da tabela.");
+        btnLimparTabela.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLimparTabelaActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblResponsavelInterno, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtNomeResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(60, 60, 60)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnBuscarResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnAtualizarInformacoesTabela, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnLimparTabela, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(23, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(10, 10, 10)
+                .addComponent(lblResponsavelInterno)
+                .addGap(4, 4, 4)
+                .addComponent(txtNomeResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 358, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnBuscarResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(119, 119, 119)
+                        .addComponent(btnAtualizarInformacoesTabela, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(121, 121, 121)
+                        .addComponent(btnLimparTabela, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(17, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnLimparTabelaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimparTabelaActionPerformed
+        limparTabela();
+    }//GEN-LAST:event_btnLimparTabelaActionPerformed
+
+    private void btnBuscarResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarResponsavelActionPerformed
+        AlbControleAcessoDAO objControleAcessoDAO = new AlbControleAcessoDAO();
+        String nomeResponsavel = txtNomeResponsavel.getText().trim();
+
+        if (nomeResponsavel.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Informe o nome do responsável!", "Erro", JOptionPane.INFORMATION_MESSAGE);
+        }
+        if (!nomeResponsavel.matches("[a-zA-Z\\s]+")) {
+            JOptionPane.showMessageDialog(this, "O nome do responsável deve conter apenas letras.", "Erro", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        try {
+            limparTabela();
+            LinkedList<AlbPessoalDTO> lista = objControleAcessoDAO.listarFuncionarioPeloNome(nomeResponsavel);
+            for (AlbPessoalDTO listaPessoal : lista) {
+                Object[] linha = {listaPessoal.getNomeFuncionario()};
+                modeloTabela.addRow(linha);
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_btnBuscarResponsavelActionPerformed
+
+    private void btnAtualizarInformacoesTabelaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarInformacoesTabelaActionPerformed
+        AlbControleAcessoDAO objControleAcessoDAO = new AlbControleAcessoDAO();
+
+        try {
+            limparTabela();
+            LinkedList<AlbPessoalDTO> lista = objControleAcessoDAO.listarPessoal();
+            for (AlbPessoalDTO listaPessoal : lista) {
+                Object[] linha = {listaPessoal.getNomeFuncionario()};
+                modeloTabela.addRow(linha);
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM003srcPesquisarColaboradorInterno.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_btnAtualizarInformacoesTabelaActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAtualizarInformacoesTabela;
+    private javax.swing.JButton btnBuscarResponsavel;
+    private javax.swing.JButton btnLimparTabela;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblResponsavelInterno;
+    private javax.swing.JTable tblResponsavelInternos;
+    private javax.swing.JTextField txtNomeResponsavel;
+    // End of variables declaration//GEN-END:variables
+}

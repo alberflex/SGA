@@ -1,0 +1,223 @@
+package br.com.alberflex.model.dao;
+
+import static br.com.alberflex.dba.DataBase.getOraclePreparedStatement;
+import br.com.alberflex.model.dto.AlbPessoalDTO;
+import br.com.alberflex.model.dto.AlbRecebimentoDTO;
+import java.io.IOException;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.LinkedList;
+
+/* @author gustavo.maia */
+public class AlbRecebimentoDAO {
+
+    public boolean registarRecebimento(
+            String dataEntrada, String horaEntrada, String nomeVisitante,
+            String CPF, String empresa, String placa,
+            String destino, String idChapaResponsavel, String nomeResponsavel)
+            throws SQLException, IOException, ClassNotFoundException {
+        boolean recebimentoInserido = false;
+
+        try {
+            String comandoSQL = "INSERT INTO ALB_RECEBIMENTO "
+                    + "("
+                    + "data_entrada, hora_entrada,"
+                    + "nome, cpf, empresa, "
+                    + "placa, destino,"
+                    + "id_chapa_responsavel, nome_responsavel) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            PreparedStatement stmt = getOraclePreparedStatement(comandoSQL);
+            stmt.setString(1, dataEntrada);
+            stmt.setString(2, horaEntrada);
+            stmt.setString(3, nomeVisitante);
+            stmt.setString(4, CPF);
+            stmt.setString(5, empresa);
+            stmt.setString(6, placa);
+            stmt.setString(7, destino);
+            stmt.setString(8, idChapaResponsavel);
+            stmt.setString(9, nomeResponsavel);
+
+            int linhaInserida = stmt.executeUpdate();
+            if (linhaInserida > 0) {
+                recebimentoInserido = true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return recebimentoInserido;
+    }
+
+    public boolean fecharRecebimento(int identificador, String dataSaida, String horaSaida)
+            throws SQLException, IOException, ClassNotFoundException {
+        boolean recebimentoInserido = false;
+
+        try {
+
+            String comandoSQL = "UPDATE ALB_RECEBIMENTO SET data_saida = ?, hora_saida = ? WHERE id = ?";
+            PreparedStatement stmt = getOraclePreparedStatement(comandoSQL);
+
+            stmt.setString(1, dataSaida);
+            stmt.setString(2, horaSaida);
+            stmt.setInt(3, identificador);
+
+            int linhasAtualizadas = stmt.executeUpdate();
+            if (linhasAtualizadas > 0) {
+                recebimentoInserido = true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return recebimentoInserido;
+    }
+
+    public boolean deletaRecebimento(int identificadorRecebimento) throws SQLException, IOException, ClassNotFoundException {
+        boolean recebimentoDeletado = false;
+
+        try {
+            String comandoSQL = "DELETE FROM ALB_RECEBIMENTO WHERE id = ?";
+
+            PreparedStatement stmt = getOraclePreparedStatement(comandoSQL);
+            stmt.setInt(1, identificadorRecebimento);
+
+            int linhaDeletada = stmt.executeUpdate();
+            if (linhaDeletada > 0) {
+                recebimentoDeletado = true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return recebimentoDeletado;
+    }
+
+    public AlbRecebimentoDTO listarRecebimentoPeloID(int identificadorRecebimento) throws SQLException, IOException, ClassNotFoundException {
+        AlbRecebimentoDTO objRetornoRecebimento = null;
+
+        try {
+            String comandoSQL = "SELECT * FROM ALB_RECEBIMENTO WHERE id = ?";
+
+            PreparedStatement stmt = getOraclePreparedStatement(comandoSQL);
+            stmt.setInt(1, identificadorRecebimento);
+
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                objRetornoRecebimento = new AlbRecebimentoDTO(
+                        rs.getInt("id"),
+                        rs.getString("data_entrada"),
+                        rs.getString("hora_entrada"),
+                        rs.getString("data_saida"),
+                        rs.getString("hora_saida"),
+                        rs.getString("nome"),
+                        rs.getString("cpf"),
+                        rs.getString("empresa"),
+                        rs.getString("placa"),
+                        rs.getString("destino"),
+                        rs.getString("id_chapa_responsavel"),
+                        rs.getString("nome_responsavel")
+                );
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return objRetornoRecebimento;
+    }
+
+    public LinkedList<AlbRecebimentoDTO> listarTodosRecebimentos() throws SQLException, IOException, ClassNotFoundException {
+        LinkedList<AlbRecebimentoDTO> listaDeRecebimento = new LinkedList<>();
+        AlbRecebimentoDTO objRetornoRecebimento = null;
+
+        try {
+            String comandoSQL = "SELECT * FROM ALB_RECEBIMENTO";
+
+            PreparedStatement stmt = getOraclePreparedStatement(comandoSQL);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                objRetornoRecebimento = new AlbRecebimentoDTO(
+                        rs.getInt("id"),
+                        rs.getString("data_entrada"),
+                        rs.getString("hora_entrada"),
+                        rs.getString("data_saida"),
+                        rs.getString("hora_saida"),
+                        rs.getString("nome"),
+                        rs.getString("cpf"),
+                        rs.getString("empresa"),
+                        rs.getString("placa"),
+                        rs.getString("destino"),
+                        rs.getString("id_chapa_responsavel"),
+                        rs.getString("nome_responsavel")
+                );
+
+                listaDeRecebimento.add(objRetornoRecebimento);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return listaDeRecebimento;
+    }
+
+    public boolean alterarRecebimento(AlbRecebimentoDTO parametroRecebimento) throws SQLException, IOException, ClassNotFoundException {
+        boolean recebimentoAlterado = false;
+        try {
+            String comandoSQL = "UPDATE ALB_RECEBIMENTO SET "
+                    + "nome = ?, "
+                    + "cpf = ?, "
+                    + "empresa = ?, "
+                    + "placa = ?, "
+                    + "destino = ?, "
+                    + "id_chapa_responsavel = ?, "
+                    + "nome_responsavel = ? "
+                    + "WHERE id = ?";
+            PreparedStatement stmt = getOraclePreparedStatement(comandoSQL);
+
+            stmt.setString(1, parametroRecebimento.getNomeVisitante());
+            stmt.setString(2, parametroRecebimento.getCPF());
+            stmt.setString(3, parametroRecebimento.getEmpresa());
+            stmt.setString(4, parametroRecebimento.getPlaca());
+            stmt.setString(5, parametroRecebimento.getDestino());
+            stmt.setString(6, parametroRecebimento.getIdChapaResponsavel());
+            stmt.setString(7, parametroRecebimento.getNomeResponsavel());
+            stmt.setInt(8, parametroRecebimento.getIdentificador());
+
+            int linhasAlteradas = stmt.executeUpdate();
+            if (linhasAlteradas > 0) {
+                recebimentoAlterado = true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return recebimentoAlterado;
+    }
+
+    public LinkedList<AlbPessoalDTO> listaPessoal(String nomeFuncionario) throws IOException, ClassNotFoundException {
+        LinkedList<AlbPessoalDTO> listaDeFuncionarios = new LinkedList<>();
+
+        String comandoSQL = "SELECT * FROM ALB_PESSOAL WHERE UPPER(NOME) LIKE ?";
+
+        try (PreparedStatement stmt = getOraclePreparedStatement(comandoSQL)) {
+
+            stmt.setString(1, "%" + nomeFuncionario.toUpperCase() + "%");
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    AlbPessoalDTO objRetornoNoPessoal = new AlbPessoalDTO(
+                            rs.getInt("chapa"),
+                            rs.getString("nome")
+                    );
+
+                    listaDeFuncionarios.add(objRetornoNoPessoal);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new IOException("Erro ao acessar o banco de dados", e);
+        }
+
+        return listaDeFuncionarios;
+    }
+}

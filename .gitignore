@@ -1,0 +1,8 @@
+database_logix10.properties
+database_oficial.properties
+database_tst.properties
+database.properties
+helpdeskdb.properties
+sga.properties
+tomcat.properties
+/build/

@@ -1,0 +1,579 @@
+package Screen.SegurancaTrabalho;
+
+import br.com.alberflex.model.dao.AlbControleAcessoDAO;
+import br.com.alberflex.model.dto.AlbControleAcessoDTO;
+import com.itextpdf.text.BadElementException;
+import com.itextpdf.text.Chunk;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.text.ParseException;
+import java.util.LinkedList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.JFormattedTextField;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.MaskFormatter;
+import com.itextpdf.text.Document;
+import com.itextpdf.text.DocumentException;
+import com.itextpdf.text.Element;
+import com.itextpdf.text.FontFactory;
+import com.itextpdf.text.Image;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.pdf.PdfWriter;
+import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.Toolkit;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import javax.print.Doc;
+import javax.print.DocFlavor;
+import javax.print.DocPrintJob;
+import javax.print.PrintException;
+import javax.print.PrintService;
+import javax.print.PrintServiceLookup;
+import javax.print.SimpleDoc;
+import javax.swing.JTable;
+import javax.swing.table.TableModel;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.printing.PDFPrintable;
+
+/* @author gustavo.maia */
+public class RCBM002srcListagemAcesso extends javax.swing.JFrame {
+
+    private RCBM001srcFormularioAcesso formularioAcesso;
+    private RCBM002srcListagemAcesso listagemAcessoInstancia;
+
+    String[] colunas = {
+        "Identificador",
+        "Data Entrada",
+        "Hora Entrada",
+        "Data Saída",
+        "Hora Saída",
+        "Nome Visitante",
+        "CPF",
+        "RG",
+        "Empresa",
+        "Número cartão",
+        "Placa",
+        "Destino",
+        "Nome Responsável",};
+
+    DefaultTableModel modeloTabela = new DefaultTableModel(colunas, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    public RCBM002srcListagemAcesso() throws ParseException {
+        try {
+            initComponents();
+            listagemAcessoInstancia = this;
+            setFormularioAcesso(new RCBM001srcFormularioAcesso(null, false, listagemAcessoInstancia));
+            tblControleAcesso.setModel(modeloTabela);
+
+            atualizarTabelaAoIniciar();
+            setMascara(fmtTxtDataEntrada, "##/##/####");
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        editarInformacoesRecebimento();
+    }
+
+    public JTable getTblControleAcesso() {
+        return tblControleAcesso;
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblNomeVisitante = new javax.swing.JLabel();
+        txtNomeVisitante = new javax.swing.JTextField();
+        lblDataEntrada = new javax.swing.JLabel();
+        btnBuscarControleAcesso = new javax.swing.JButton();
+        btnDeletarRecebimento = new javax.swing.JButton();
+        btnGerarTermoDeResponsabilidade = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblControleAcesso = new javax.swing.JTable();
+        fmtTxtDataEntrada = new javax.swing.JFormattedTextField();
+        btnListarAcessos = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Listagem de controle de acesso.");
+        setResizable(false);
+
+        lblNomeVisitante.setText("Nome do visitante:");
+
+        lblDataEntrada.setText("Data de entrada:");
+
+        btnBuscarControleAcesso.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/8574_16x16.png"))); // NOI18N
+        btnBuscarControleAcesso.setText("Buscar controle de acesso.");
+        btnBuscarControleAcesso.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBuscarControleAcessoActionPerformed(evt);
+            }
+        });
+
+        btnDeletarRecebimento.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/action_stop.gif"))); // NOI18N
+        btnDeletarRecebimento.setText("Deletar controle de acesso.");
+        btnDeletarRecebimento.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeletarRecebimentoActionPerformed(evt);
+            }
+        });
+
+        btnGerarTermoDeResponsabilidade.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/folder_new.gif"))); // NOI18N
+        btnGerarTermoDeResponsabilidade.setText("Gerar termo controle de acesso.");
+        btnGerarTermoDeResponsabilidade.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnGerarTermoDeResponsabilidadeActionPerformed(evt);
+            }
+        });
+
+        tblControleAcesso.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Identificador", "Data entrada", "Hora entrada", "Data saída", "Hora saída", "Nome visitante", "CPF", "RG", "Empresa", "Número cartão", "Placa", "Destino", "Nome resp."
+            }
+        ));
+        jScrollPane1.setViewportView(tblControleAcesso);
+
+        btnListarAcessos.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Objects/action_refresh.gif"))); // NOI18N
+        btnListarAcessos.setText("Listar todos os acessos.");
+        btnListarAcessos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnListarAcessosActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblNomeVisitante, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(txtNomeVisitante, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(380, 380, 380)
+                        .addComponent(btnBuscarControleAcesso, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(160, 160, 160)
+                        .addComponent(btnDeletarRecebimento, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblDataEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(fmtTxtDataEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(380, 380, 380)
+                        .addComponent(btnGerarTermoDeResponsabilidade, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(160, 160, 160)
+                        .addComponent(btnListarAcessos, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(26, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblNomeVisitante)
+                .addGap(4, 4, 4)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtNomeVisitante, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBuscarControleAcesso, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDeletarRecebimento, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20)
+                .addComponent(lblDataEntrada)
+                .addGap(4, 4, 4)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(fmtTxtDataEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnGerarTermoDeResponsabilidade, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnListarAcessos, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 290, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(20, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnGerarTermoDeResponsabilidadeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGerarTermoDeResponsabilidadeActionPerformed
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja mesmo criar um termo de acesso para essa linha?",
+                "Deseja mesmo realizar essa ação?",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
+
+        if (resposta == JOptionPane.YES_OPTION) {
+            Document documento = new Document();
+            String caminhoPDF = "G:\\Controle de acesso - Portaria\\Termo de responsabilidade - Controle de acesso\\";
+            try {
+                String nomeArquivo = "";
+                int linhaSelecionada = tblControleAcesso.getSelectedRow();
+                if (linhaSelecionada == -1) {
+                    JOptionPane.showMessageDialog(this, "Nenhuma linha foi selecionada para gerar o termo de acesso.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                LocalTime agora = LocalTime.now();
+                DateTimeFormatter formatador = DateTimeFormatter.ofPattern("HH:mm");
+                String horarioAtual = agora.format(formatador);
+
+                LocalDate hoje = LocalDate.now();
+                DateTimeFormatter formatadorData = DateTimeFormatter.ofPattern("dd-MM-yyyy"); // Usando "-" para nomes de arquivos
+                String dataAtual = hoje.format(formatadorData);
+
+                String nomeVisitante = tblControleAcesso.getValueAt(linhaSelecionada, 5).toString();
+                String CPF = tblControleAcesso.getValueAt(linhaSelecionada, 6).toString();
+                String RG = tblControleAcesso.getValueAt(linhaSelecionada, 7).toString();
+
+                nomeArquivo = nomeVisitante + "_" + dataAtual + "_" + horarioAtual.replace(":", "-") + ".pdf";
+                caminhoPDF += nomeArquivo;
+
+                String caminhoImagem = "G:\\Controle de acesso - Portaria\\logo_alberflex-1.png";
+                Image imagem = Image.getInstance(caminhoImagem);
+                imagem.scaleToFit(300, 300);
+                imagem.setAlignment(Image.ALIGN_CENTER);
+
+                PdfWriter.getInstance(documento, new FileOutputStream(caminhoPDF));
+
+                documento.open();
+                documento.add(imagem);
+
+                Paragraph paragrafo1 = new Paragraph("Declaro que eu, " + nomeVisitante
+                        + ", de CPF " + CPF
+                        + " e RG " + RG
+                        + " estou ciente para os devidos fins e efeitos, que responsabilizo-me integralmente "
+                        + "pela adequada utilização dos dados pessoais a que tiver acesso, "
+                        + "estando ciente de que posso vir a ser responsabilizado civil, criminal e administrativamente pelos danos morais ou materiais "
+                        + "decorrentes da utilização, reprodução ou divulgação indevida dos dados, conforme os deveres, requisitos e responsabilidades "
+                        + "decorrentes da Lei n. 13.709, de 14 de Agosto de 2018, "
+                        + "Lei Geral de Proteção de Dados Pessoais - LGPD, sobre as formas de coleta, tratamento e compartilhamento de dados.");
+                paragrafo1.setAlignment(Element.ALIGN_JUSTIFIED);
+                documento.add(paragrafo1);
+
+                documento.add(new Chunk(" ", FontFactory.getFont(FontFactory.HELVETICA, 15)));
+
+                Paragraph paragrafo2 = new Paragraph("Declaro conhecimento sobre as medidas de segurança, técnicas e administrativas, aptas a proteger os dados pessoais de acessos "
+                        + "não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito;"
+                        + "e de que a responsabilidade de qualquer pessoa que intervenha em uma das fases abrangidas pelo fluxo dos dados pessoais subsiste mesmo após o término do tratamento.");
+                paragrafo2.setAlignment(Element.ALIGN_JUSTIFIED);
+                documento.add(paragrafo2);
+
+                documento.add(new Chunk(" ", FontFactory.getFont(FontFactory.HELVETICA, 15)));
+
+                Paragraph paragrafo3 = new Paragraph(
+                        "Por fim, declaro estar ciente e autorizo o armazenamento de minhas informações pessoais, visuais e telemáticas "
+                        + "durante o período em que estiver nos domínios da empresa Alberflex Indústria de Móveis LTDA, CNPJ 60.656.774/0001-05. "
+                        + "Entendo que esses dados serão utilizados exclusivamente para finalidades relacionadas às minhas atividades na empresa, "
+                        + "em conformidade com as normas de privacidade e proteção de dados vigentes."
+                );
+                paragrafo3.setAlignment(Element.ALIGN_JUSTIFIED);
+                documento.add(paragrafo3);
+
+                documento.add(new Chunk(" ", FontFactory.getFont(FontFactory.HELVETICA, 20)));
+
+                Paragraph linhaAssinatura = new Paragraph("_________________________________________________");
+                linhaAssinatura.setAlignment(Element.ALIGN_CENTER);
+                documento.add(linhaAssinatura);
+
+                Paragraph assinaturaTitulo = new Paragraph("Assinatura do responsável.", FontFactory.getFont(FontFactory.HELVETICA, 12));
+                assinaturaTitulo.setAlignment(Element.ALIGN_CENTER);
+                documento.add(assinaturaTitulo);
+                JOptionPane.showMessageDialog(this, "O termo de acesso foi criado no caminho: " + caminhoPDF, "Termo de acesso criado.", JOptionPane.INFORMATION_MESSAGE);
+
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            } catch (DocumentException e) {
+                e.printStackTrace();
+            } catch (IOException ex) {
+                Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+            } finally {
+                documento.close();
+            }
+        } else {
+            tblControleAcesso.clearSelection();
+            return;
+        }
+    }//GEN-LAST:event_btnGerarTermoDeResponsabilidadeActionPerformed
+
+    private void btnBuscarControleAcessoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarControleAcessoActionPerformed
+        try {
+            AlbControleAcessoDAO objRecebimentoDAO = new AlbControleAcessoDAO();
+            LinkedList<AlbControleAcessoDTO> listaRecebimentos = objRecebimentoDAO.filtrarAcesso(txtNomeVisitante.getText(), fmtTxtDataEntrada.getText());
+
+            if (listaRecebimentos.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Recebimento não encontrado.", "Erro", JOptionPane.ERROR_MESSAGE);
+
+            } else {
+                limparTabela();
+                for (AlbControleAcessoDTO recebimento : listaRecebimentos) {
+                    Object[] linha = new Object[]{
+                        recebimento.getIdentificador(),
+                        recebimento.getDataEntrada(),
+                        recebimento.getHoraEntrada(),
+                        recebimento.getDataSaida(),
+                        recebimento.getHoraSaida(),
+                        recebimento.getNomeVisitante(),
+                        recebimento.getCPF(),
+                        recebimento.getRg(),
+                        recebimento.getEmpresa(),
+                        recebimento.getNumeroCartao(),
+                        recebimento.getPlaca(),
+                        recebimento.getDestino(),
+                        recebimento.getNomeResponsavel()
+                    };
+                    modeloTabela.addRow(linha);
+                }
+            }
+
+            txtNomeVisitante.setText("");
+            fmtTxtDataEntrada.setText("");
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao tentar deletar o recebimento: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
+    }//GEN-LAST:event_btnBuscarControleAcessoActionPerformed
+
+    private void btnDeletarRecebimentoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeletarRecebimentoActionPerformed
+        try {
+
+            int linha = tblControleAcesso.getSelectedRow();
+            if (linha == -1) {
+                JOptionPane.showMessageDialog(this, "Nenhuma linha selecionada.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            Object identificador = tblControleAcesso.getValueAt(linha, 0);
+
+            AlbControleAcessoDAO objRecebimentoDAO = new AlbControleAcessoDAO();
+            try {
+                boolean recebimentoDeletado = objRecebimentoDAO.deletarAcesso((int) identificador);
+                if (recebimentoDeletado) {
+                    JOptionPane.showMessageDialog(this, "Recebimento deletado com sucesso.", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Recebimento não encontrado.", "Erro", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (SQLException e) {
+                JOptionPane.showMessageDialog(this, "Erro ao tentar deletar o recebimento: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+                e.printStackTrace();
+            } catch (IOException ex) {
+                Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+            } catch (ClassNotFoundException ex) {
+                Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+            }
+
+            fmtTxtDataEntrada.setText("");
+            limparTabela();
+            atualizarTabelaAoIniciar();
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_btnDeletarRecebimentoActionPerformed
+
+    private void btnListarAcessosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnListarAcessosActionPerformed
+        try {
+            AlbControleAcessoDAO objRecebimentoDAO = new AlbControleAcessoDAO();
+            LinkedList<AlbControleAcessoDTO> listaRecebimentos = objRecebimentoDAO.listarTodosAcessos();
+
+            limparTabela();
+            for (AlbControleAcessoDTO recebimento : listaRecebimentos) {
+                Object[] linha = new Object[]{
+                    recebimento.getIdentificador(),
+                    recebimento.getDataEntrada(),
+                    recebimento.getHoraEntrada(),
+                    recebimento.getDataSaida(),
+                    recebimento.getHoraSaida(),
+                    recebimento.getNomeVisitante(),
+                    recebimento.getCPF(),
+                    recebimento.getRg(),
+                    recebimento.getEmpresa(),
+                    recebimento.getNumeroCartao(),
+                    recebimento.getPlaca(),
+                    recebimento.getDestino(),
+                    recebimento.getNomeResponsavel()
+                };
+                modeloTabela.addRow(linha);
+            }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao tentar deletar o recebimento: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        } catch (IOException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ClassNotFoundException ex) {
+            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_btnListarAcessosActionPerformed
+
+    public RCBM002srcListagemAcesso getListagemAcessoInstancia() {
+        return listagemAcessoInstancia;
+    }
+
+    public RCBM001srcFormularioAcesso getFormularioAcesso() {
+        return formularioAcesso;
+    }
+
+    public void setFormularioAcesso(RCBM001srcFormularioAcesso formularioAcesso) {
+        this.formularioAcesso = formularioAcesso;
+    }
+
+    private void setMascara(JFormattedTextField fmtTxt, String mascara) {
+        try {
+            fmtTxt.setValue(null);
+            MaskFormatter maskFormatter = new MaskFormatter(mascara);
+            maskFormatter.setPlaceholderCharacter('_');
+            fmtTxt.setFormatterFactory(new DefaultFormatterFactory(maskFormatter));
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void centralizarNaTela(JFrame frame) {
+        Toolkit toolkit = Toolkit.getDefaultToolkit();
+        Dimension screenSize = toolkit.getScreenSize();
+        Dimension frameSize = frame.getPreferredSize();
+
+        int x = (screenSize.width - frameSize.width) / 2;
+        int y = (screenSize.height - frameSize.height) / 2;
+
+        frame.setLocation(x, y);
+    }
+
+    private void editarInformacoesRecebimento() {
+        tblControleAcesso.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent evt) {
+                if (evt.getClickCount() == 3) {
+                    int linhaSelecionada = tblControleAcesso.getSelectedRow();
+
+                    if (linhaSelecionada != -1) {
+                        int identificador = (int) modeloTabela.getValueAt(linhaSelecionada, 0);
+                        AlbControleAcessoDAO objDAO = new AlbControleAcessoDAO();
+                        AlbControleAcessoDTO objControleAcesso = null;
+
+                        try {
+                            objControleAcesso = objDAO.filtarAcessoPeloID(identificador);
+                        } catch (IOException ex) {
+                            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+                        } catch (ClassNotFoundException ex) {
+                            Logger.getLogger(RCBM002srcListagemAcesso.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+
+                        RCBM001srcFormularioAcesso instanciaFormulario = RCBM001srcFormularioAcesso.getInstancia(objControleAcesso, true, getListagemAcessoInstancia());
+                        if (instanciaFormulario == null) {
+                            instanciaFormulario = new RCBM001srcFormularioAcesso(objControleAcesso, true, getListagemAcessoInstancia());
+                            centralizarNaTela(instanciaFormulario);
+                            instanciaFormulario.setVisible(true);
+                        } else {
+                            instanciaFormulario.setVisible(true);
+                            centralizarNaTela(instanciaFormulario);
+                            instanciaFormulario.toFront();
+                        }
+                    } else {
+                        JOptionPane.showMessageDialog(RCBM002srcListagemAcesso.this, "Selecione pelo menos uma linha da tabela para editar.", "Aviso. Selecione pelo menos uma linha da tabela.", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                }
+            }
+        });
+    }
+
+    public void limparTabela() {
+        modeloTabela.setRowCount(0);
+    }
+
+    public void atualizarTabelaAoSubmitarOFormulario() throws IOException, ClassNotFoundException {
+        try {
+            AlbControleAcessoDAO objRecebimentoDAO = new AlbControleAcessoDAO();
+            LinkedList<AlbControleAcessoDTO> listaRecebimentos = null;
+
+            listaRecebimentos = objRecebimentoDAO.listarTodosAcessos();
+
+            for (AlbControleAcessoDTO recebimento : listaRecebimentos) {
+                Object[] linha = new Object[]{
+                    recebimento.getIdentificador(),
+                    recebimento.getDataEntrada(),
+                    recebimento.getHoraEntrada(),
+                    recebimento.getDataSaida(),
+                    recebimento.getHoraSaida(),
+                    recebimento.getNomeVisitante(),
+                    recebimento.getCPF(),
+                    recebimento.getRg(),
+                    recebimento.getEmpresa(),
+                    recebimento.getNumeroCartao(),
+                    recebimento.getPlaca(),
+                    recebimento.getDestino(),
+                    recebimento.getNomeResponsavel()
+                };
+                modeloTabela.addRow(linha);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erro ao atualizar a tabela: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public void atualizarTabelaAoIniciar() throws IOException, ClassNotFoundException {
+        try {
+            AlbControleAcessoDAO objRecebimentoDAO = new AlbControleAcessoDAO();
+            LinkedList<AlbControleAcessoDTO> listaRecebimentos = objRecebimentoDAO.listarTodosAcessos();
+
+            for (AlbControleAcessoDTO recebimento : listaRecebimentos) {
+                Object[] linha = new Object[]{
+                    recebimento.getIdentificador(),
+                    recebimento.getDataEntrada(),
+                    recebimento.getHoraEntrada(),
+                    recebimento.getDataSaida(),
+                    recebimento.getHoraSaida(),
+                    recebimento.getNomeVisitante(),
+                    recebimento.getCPF(),
+                    recebimento.getRg(),
+                    recebimento.getEmpresa(),
+                    recebimento.getNumeroCartao(),
+                    recebimento.getPlaca(),
+                    recebimento.getDestino(),
+                    recebimento.getNomeResponsavel(),};
+                modeloTabela.addRow(linha);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erro ao atualizar a tabela: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBuscarControleAcesso;
+    private javax.swing.JButton btnDeletarRecebimento;
+    private javax.swing.JButton btnGerarTermoDeResponsabilidade;
+    private javax.swing.JButton btnListarAcessos;
+    private javax.swing.JFormattedTextField fmtTxtDataEntrada;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblDataEntrada;
+    private javax.swing.JLabel lblNomeVisitante;
+    private javax.swing.JTable tblControleAcesso;
+    private javax.swing.JTextField txtNomeVisitante;
+    // End of variables declaration//GEN-END:variables
+}

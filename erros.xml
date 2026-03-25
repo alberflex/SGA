@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<master>
+   <erro>
+      <codigo>I</codigo>
+      <descricao>Erro no inicio do Processamento</descricao>
+   </erro>
+   <erro>
+      <codigo>OK</codigo>
+      <descricao>Processamento Efetuado com Sucesso</descricao>
+   </erro>
+   <erro>
+      <codigo>E001</codigo>
+      <descricao>Erro ao carregar informacoes do pedido/cliente</descricao>
+   </erro>
+   <erro>
+      <codigo>E002</codigo>
+      <descricao>Data atual nao identificada</descricao>
+   </erro>
+   <erro>
+      <codigo>E003</codigo>
+      <descricao>Erro no calculo de frete</descricao>
+   </erro>
+   <erro>
+      <codigo>E004</codigo>
+      <descricao>Erro no calculo do desconto de ICMS</descricao>
+   </erro>
+   <erro>
+      <codigo>E005</codigo>
+      <descricao>Erro ao calcular o valor total do pedido</descricao>
+   </erro>
+   <erro>
+      <codigo>E006</codigo>
+      <descricao>Erro no calculo do valor total de mercadoria e IPI</descricao>
+   </erro>
+   <erro>
+      <codigo>E007</codigo>
+      <descricao>Erro no calculo do percentual de IPI</descricao>
+   </erro>
+   <erro>
+      <codigo>E008</codigo>
+      <descricao>Erro ao calcular variacoes de tabela</descricao>
+   </erro>
+   <erro>
+      <codigo>E009</codigo>
+      <descricao>Erro ao incluir variacoes de tabela</descricao>
+   </erro>
+   <erro>
+      <codigo>E010</codigo>
+      <descricao>Erro ao acumular valores de itens</descricao>
+   </erro>
+   <erro>
+      <codigo>E011</codigo>
+      <descricao>Erro ao apurar valores de pedido</descricao>
+   </erro>
+   <erro>
+      <codigo>E012</codigo>
+      <descricao>Erro na finalizacao de calculo</descricao>
+   </erro>
+   <erro>
+      <codigo>E013</codigo>
+      <descricao>Erro na apuracao de valores de pedido</descricao>
+   </erro>
+   <erro>
+      <codigo>E014</codigo>
+      <descricao>Erro no cadastro de percentuais de frete (cidade nao encontrada ou padrao nao definido)</descricao>
+   </erro>
+   <erro>
+      <codigo>E015</codigo>
+      <descricao>Existe excecao de calculo sem aprovacao</descricao>
+   </erro>
+   <erro>
+      <codigo>E016</codigo>
+      <descricao>Parametros fiscais nao encontrados na tabela OBF</descricao>
+   </erro>
+   <erro>
+      <codigo>E999</codigo>
+      <descricao>Erro Geral</descricao>
+   </erro>
+</master>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CrystalReportEngine-configuration>
+    <timeout>0</timeout>
+    <ExternalFunctionLibraryClassNames> 
+		<classname> </classname>
+		<classname> </classname>
+    </ExternalFunctionLibraryClassNames>
+    
+<keycode>B6W60-01CS200-000G6Z0-0A51</keycode>
+<Javaserver-configuration>
+<DataDriverCommon>
+    <Classpath>lib/ReportViewer.jar;lib/rascore.jar;lib/rasapp.jar;lib/crlovmanifest.jar;lib/CRLOVExternal.jar;lib/CRDBJavaServerCommon.jar;lib/CRDBJavaServer.jar;lib/CRDBJDBCServer.jar;lib/CRDBXMLServer.jar;lib/CRDBJavaBeansServer.jar;lib/CRDBXMLExternal.jar;lib/log4j.jar;lib/cecore.jar;lib/celib.jar;lib/ebus405.jar;lib/corbaidl.jar;lib/freessl201.jar;lib/asn1.jar;lib/certj.jar;lib/jsafe.jar;lib/sslj.jar;lib/classes12.jar;${CLASSPATH}</Classpath>
+	<IORFileLocation>${TEMP}</IORFileLocation>
+	<JavaServerTimeout>7200</JavaServerTimeout>
+	<JavaServerStartupTimeout>90</JavaServerStartupTimeout>
+	<JVMMaxHeap>2048000000</JVMMaxHeap>
+	<JVMMinHeap>512000000</JVMMinHeap>
+	<NumberOfThreads>200</NumberOfThreads>
+</DataDriverCommon>
+<JDBC>
+	<CacheRowSetSize>2000</CacheRowSetSize>
+	<JDBCURL></JDBCURL>
+	<JDBCClassName></JDBCClassName>
+	<JDBCUserName></JDBCUserName>
+	<JNDIURL>LOGIX-PRD</JNDIURL>
+	<JNDIConnectionFactory></JNDIConnectionFactory>
+	<JNDIInitContext>/</JNDIInitContext>
+	<JNDIUserName>logix</JNDIUserName>
+	<GenericJDBCDriver>
+		<Default>
+			<ServerType>UNKNOWN</ServerType>
+			<QuoteIdentifierOnOff>ON</QuoteIdentifierOnOff>
+			<StoredProcType>Standard</StoredProcType>
+			<LogonStyle>Standard</LogonStyle>
+		</Default>
+		<Sybase>
+			<ServerType>SYBASE</ServerType>
+			<QuoteIdentifierOnOff>OFF</QuoteIdentifierOnOff>
+			<DriverClassName>com.sybase.jdbc2.jdbc.SybDriver</DriverClassName>
+			<StoredProcType>Standard</StoredProcType>
+			<LogonStyle>MySQL</LogonStyle>
+		</Sybase>
+	</GenericJDBCDriver>
+</JDBC>
+<XML>
+	<CacheRowSetSize>100</CacheRowSetSize>
+	<PreReadNBytes>4096</PreReadNBytes>
+	<XMLLocalURL></XMLLocalURL>
+	<SchemaLocalURL></SchemaLocalURL>
+	<XMLHttpURL></XMLHttpURL>
+	<SchemaHttpURL></SchemaHttpURL>
+</XML>
+<JavaBeans>
+    <CacheRowSetSize>100</CacheRowSetSize>
+	<JavaBeansClassPath></JavaBeansClassPath>
+</JavaBeans>
+</Javaserver-configuration>
+</CrystalReportEngine-configuration>

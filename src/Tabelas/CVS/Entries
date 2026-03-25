@@ -1,0 +1,37 @@
+/CadDescRevendas.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/Pedido.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/Privilegios.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/prcTabelaConf.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblADocum.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblADocumCapa.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblAdianteCred.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblAlbAvisoMail.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblAlbLogLogix.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblCidades.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblClientes.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblComisCalc.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblComisCompl.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblComissaoControle.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblComissaoControleDig.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblCondPgto.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblEmpresaCre.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblEntregaLog.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblItem.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblNFDuplicata.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblNFMovtoDupl.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblParametros.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblPedidoEntrega.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblPedidoLock.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblPedidosItens.java/1.1.1.1/Thu Aug 08 15:09:54 2024//
+/tblRepresFrete.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+/tblRepresentantes.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+/tblTabelaConfere.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+/tblTabelaPreco.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+/tblTabelaPrecoHist.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+/tblUF.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+/tblUsuarios.java/1.1.1.1/Thu Aug 08 15:09:55 2024//
+D/Gerencial////
+D/Manufatura////
+D/Suprimentos////
+D/Tecnologia////
+D/Vendas////
